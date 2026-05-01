@@ -1,0 +1,1173 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0d0d14">
+<title>MIND CMD</title>
+<link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@500;700&family=Noto+Sans+Hebrew:wght@300;400;500&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --bg:#f7f5f0;--white:#fff;--ink:#0d0d14;--warm:#ede9e0;--line:#ddd8cc;
+  --teal:#2a7d6f;--tL:#e8f5f2;--tB:#9dd0c7;
+  --amber:#b8690a;--aL:#fdf3e0;--aB:#efc06a;
+  --red:#be3a2b;--rL:#fdecea;--rB:#e8a09a;
+  --pur:#6b3fa0;--pL:#f3eeff;--pB:#c4a8f0;
+  --slate:#5a6070;--sL:#eef0f5;
+  --font:'Noto Sans Hebrew',sans-serif;
+  --disp:'Syne',sans-serif;
+  --mono:'IBM Plex Mono',monospace;
+}
+body{background:var(--bg);color:var(--ink);font-family:var(--font);min-height:100vh;font-size:14px;}
+.app{max-width:820px;margin:0 auto;padding:14px 13px 80px;}
+
+/* HEADER */
+.hdr{display:flex;align-items:flex-end;justify-content:space-between;padding:16px 0 13px;border-bottom:2px solid var(--ink);margin-bottom:15px;}
+.logo{font-family:var(--disp);font-size:20px;font-weight:700;letter-spacing:-.02em;}
+.logo span{color:var(--teal);}
+.hdr-r{text-align:left;font-size:11px;font-family:var(--mono);color:var(--slate);line-height:1.7;}
+.sync-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--teal);margin-left:4px;vertical-align:middle;}
+.sync-dot.saving{background:var(--amber);animation:pulse 1s infinite;}
+.sync-dot.error{background:var(--red);}
+
+/* SCORE RING */
+.score-ring-wrap{display:flex;align-items:center;gap:12px;background:var(--white);border:1.5px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:13px;}
+.ring-svg{flex-shrink:0;}
+.ring-scores{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;flex:1;}
+.rs{text-align:center;}
+.rs-val{font-family:var(--disp);font-size:17px;font-weight:700;line-height:1;}
+.rs-val.g{color:var(--teal);}.rs-val.w{color:var(--amber);}.rs-val.b{color:var(--red);}
+.rs-lbl{font-size:9px;font-family:var(--mono);color:var(--slate);margin-top:1px;text-transform:uppercase;letter-spacing:.05em;}
+.total-score{text-align:center;}
+.ts-num{font-family:var(--disp);font-size:28px;font-weight:700;}
+.ts-lbl{font-size:9px;font-family:var(--mono);color:var(--slate);text-transform:uppercase;letter-spacing:.06em;}
+
+/* TABS */
+.tabs{display:flex;gap:0;margin-bottom:15px;border-bottom:1px solid var(--line);overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;}
+.tabs::-webkit-scrollbar{display:none;}
+.tab{padding:9px 12px;font-size:12px;font-family:var(--font);color:var(--slate);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap;transition:all .1s;user-select:none;}
+.tab.active{color:var(--ink);border-bottom-color:var(--ink);font-weight:500;}
+
+.view{display:none;animation:fadeUp .2s ease both;}
+.view.active{display:block;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(5px);}to{opacity:1;transform:none;}}
+
+/* WHOOP */
+.whoop{background:var(--ink);color:var(--white);border-radius:10px;padding:11px 14px;margin-bottom:12px;display:flex;align-items:center;gap:11px;flex-wrap:wrap;}
+.wm-row{display:flex;gap:11px;flex:1;flex-wrap:wrap;}
+.wm{text-align:center;}
+.wv{font-family:var(--disp);font-size:18px;font-weight:700;line-height:1;}
+.wv.g{color:#4ade80;}.wv.o{color:#fbbf24;}.wv.b{color:#f87171;}
+.wl{font-size:9px;font-family:var(--mono);color:rgba(255,255,255,.4);margin-top:1px;text-transform:uppercase;letter-spacing:.05em;}
+.wmsg{font-size:11px;color:rgba(255,255,255,.65);line-height:1.5;flex:1;min-width:120px;}
+.wedit{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);color:rgba(255,255,255,.6);border-radius:5px;padding:4px 9px;font-size:10px;cursor:pointer;font-family:var(--font);}
+
+/* PEACE */
+.peace{background:var(--white);border:1.5px solid var(--line);border-radius:8px;padding:9px 12px;margin-bottom:12px;display:flex;align-items:center;gap:9px;}
+.pl{font-size:10px;font-family:var(--mono);color:var(--slate);white-space:nowrap;}
+.pt{flex:1;height:6px;background:var(--warm);border-radius:3px;overflow:hidden;}
+.pf{height:100%;border-radius:3px;transition:width .5s;background:linear-gradient(90deg,var(--red),var(--amber),var(--teal));}
+.pn{font-family:var(--mono);font-size:12px;font-weight:500;white-space:nowrap;}
+.pm{font-size:10px;color:var(--slate);white-space:nowrap;}
+
+/* ALERT */
+.alert{background:var(--rL);border:1.5px solid var(--rB);border-radius:8px;padding:9px 12px;margin-bottom:11px;font-size:12px;line-height:1.6;display:flex;gap:8px;}
+.apulse{width:7px;height:7px;border-radius:50%;background:var(--red);flex-shrink:0;margin-top:3px;animation:pulse 1.4s infinite;}
+@keyframes pulse{0%,100%{opacity:1;}50%{opacity:.25;}}
+
+/* TOP3 */
+.top3-card{background:var(--white);border:1.5px solid var(--line);border-radius:9px;padding:12px;margin-bottom:11px;}
+.t3hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;}
+.t3title{font-size:10px;font-family:var(--mono);color:var(--slate);text-transform:uppercase;letter-spacing:.07em;}
+.aibadge{background:var(--tL);border:1px solid var(--tB);border-radius:3px;padding:2px 7px;font-size:9px;font-family:var(--mono);color:var(--teal);}
+.t3item{display:flex;align-items:flex-start;gap:8px;padding:7px 0;border-bottom:1px solid var(--warm);cursor:pointer;transition:opacity .1s;}
+.t3item:last-child{border-bottom:none;padding-bottom:0;}
+.t3item:active{opacity:.7;}
+.t3n{font-family:var(--disp);font-size:16px;font-weight:700;color:var(--warm);line-height:1;width:19px;flex-shrink:0;}
+.t3done .t3n{color:var(--teal);}
+.t3txt{font-size:13px;line-height:1.4;flex:1;}
+.t3done .t3txt{text-decoration:line-through;color:var(--slate);}
+.t3area{font-size:10px;font-family:var(--mono);margin-top:2px;}
+.t3chk{width:16px;height:16px;border-radius:50%;border:1.5px solid var(--line);display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;}
+.t3done .t3chk{background:var(--teal);border-color:var(--teal);}
+
+/* AFF */
+.aff{background:var(--ink);color:var(--white);border-radius:9px;padding:12px 14px;margin-bottom:11px;position:relative;overflow:hidden;}
+.aff-bg-l{position:absolute;font-family:var(--disp);font-size:80px;font-weight:700;color:rgba(255,255,255,.04);left:-5px;bottom:-12px;line-height:1;pointer-events:none;}
+.aff-day{font-size:9px;font-family:var(--mono);color:rgba(255,255,255,.4);text-transform:uppercase;letter-spacing:.08em;margin-bottom:4px;}
+.aff-t{font-family:var(--disp);font-size:13px;font-weight:700;line-height:1.4;position:relative;}
+.aff-s{font-size:11px;color:rgba(255,255,255,.6);margin-top:4px;line-height:1.5;position:relative;}
+
+/* VALUES */
+.val-row{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:11px;}
+.vc{background:var(--white);border:1.5px solid var(--line);border-radius:18px;padding:4px 10px;font-size:11px;color:var(--slate);display:flex;align-items:center;gap:3px;}
+.vc.on{background:var(--aL);border-color:var(--aB);color:var(--amber);}
+
+/* REST */
+.rest-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:11px;}
+.rb{border-radius:8px;padding:9px 11px;border:1.5px solid;}
+.rb.t{background:var(--tL);border-color:var(--tB);}
+.rb.a{background:var(--aL);border-color:var(--aB);}
+.rb.p{background:var(--pL);border-color:var(--pB);}
+.rb-title{font-size:9px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.07em;margin-bottom:3px;}
+.rb.t .rb-title{color:var(--teal);}.rb.a .rb-title{color:var(--amber);}.rb.p .rb-title{color:var(--pur);}
+.rb-text{font-size:11px;color:var(--slate);line-height:1.5;}
+
+/* CAPTURE */
+.capture{display:flex;gap:6px;align-items:stretch;margin-bottom:12px;flex-wrap:wrap;}
+.capture input{flex:1;min-width:110px;background:var(--white);border:1.5px solid var(--line);border-radius:6px;padding:9px 11px;color:var(--ink);font-family:var(--font);font-size:13px;direction:rtl;outline:none;}
+.capture input:focus{border-color:var(--teal);}
+.capture input::placeholder{color:#bbb;}
+.qsel{background:var(--white);border:1.5px solid var(--line);border-radius:6px;padding:6px 7px;color:var(--ink);font-size:11px;font-family:var(--font);}
+.cbtn{background:var(--ink);color:var(--white);border:none;border-radius:6px;padding:9px 13px;font-size:12px;cursor:pointer;font-family:var(--font);transition:opacity .1s;}
+.cbtn:active{opacity:.7;}
+
+/* SH */
+.sh{display:flex;align-items:center;gap:7px;margin-bottom:8px;}
+.sh-line{flex:1;height:1px;background:var(--line);}
+.sh-lbl{font-size:9px;font-family:var(--mono);color:var(--slate);white-space:nowrap;letter-spacing:.06em;text-transform:uppercase;}
+
+/* TASK */
+.tlist{display:flex;flex-direction:column;gap:4px;min-height:22px;margin-bottom:11px;}
+.task{background:var(--white);border:1.5px solid var(--line);border-radius:7px;padding:8px 10px;display:flex;align-items:flex-start;gap:8px;cursor:pointer;transition:border-color .12s;position:relative;}
+.task:hover{border-color:var(--teal);}
+.task.done{opacity:.38;}.task.done .ttext{text-decoration:line-through;}
+.chk{width:16px;height:16px;border-radius:50%;border:1.5px solid var(--line);display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;}
+.task.done .chk{background:var(--teal);border-color:var(--teal);}
+.chkv{display:none;}.task.done .chkv{display:block;}
+.tbody{flex:1;}.ttext{font-size:13px;line-height:1.4;}
+.tmeta{display:flex;gap:3px;margin-top:3px;flex-wrap:wrap;}
+.badge{font-size:9px;padding:1px 5px;border-radius:3px;font-family:var(--mono);border:1px solid;}
+.bq{background:var(--tL);color:var(--teal);border-color:var(--tB);}
+.bd{background:var(--pL);color:var(--pur);border-color:var(--pB);}
+.bo{background:var(--rL);color:var(--red);border-color:var(--rB);}
+.bw{background:var(--aL);color:var(--amber);border-color:var(--aB);}
+.bg{background:var(--sL);color:var(--slate);border-color:var(--line);}
+.task.ar{border-right:3px solid var(--red);}
+.task.aa{border-right:3px solid var(--amber);}
+.task.at{border-right:3px solid var(--teal);}
+.task.as{border-right:3px solid var(--slate);}
+.tdel{position:absolute;left:7px;top:7px;color:#ccc;font-size:12px;opacity:0;cursor:pointer;background:none;border:none;padding:2px 4px;}
+.task:hover .tdel{opacity:1;}.tdel:hover{color:var(--red);}
+.empty{color:#ccc;font-size:11px;text-align:center;padding:10px 0;font-family:var(--mono);}
+
+/* QUAD */
+.qgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:11px;}
+@media(max-width:480px){.qgrid{grid-template-columns:1fr;}}
+.quad{background:var(--white);border:1.5px solid var(--line);border-radius:8px;padding:11px;}
+.qlbl{font-size:9px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.07em;margin-bottom:2px;}
+.qname{font-size:11px;color:var(--slate);margin-bottom:8px;}
+.q1 .qlbl{color:var(--red);}.q2 .qlbl{color:var(--amber);}.q3 .qlbl{color:var(--teal);}.q4 .qlbl{color:var(--slate);}
+
+/* SCORE PANELS */
+.score-domain-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px;}
+@media(max-width:480px){.score-domain-grid{grid-template-columns:repeat(2,1fr);}}
+.sd-card{background:var(--white);border:1.5px solid var(--line);border-radius:9px;padding:12px;text-align:center;cursor:pointer;transition:border-color .12s;}
+.sd-card:hover{border-color:var(--teal);}
+.sd-icon{font-size:20px;margin-bottom:4px;}
+.sd-val{font-family:var(--disp);font-size:22px;font-weight:700;line-height:1;}
+.sd-lbl{font-size:10px;font-family:var(--mono);color:var(--slate);margin-top:2px;}
+.sd-bar{height:4px;background:var(--warm);border-radius:2px;margin-top:6px;overflow:hidden;}
+.sd-fill{height:100%;border-radius:2px;transition:width .5s;}
+.sd-today{font-size:9px;font-family:var(--mono);margin-top:3px;}
+
+/* SCORE ACTIONS */
+.score-actions{display:flex;flex-direction:column;gap:6px;margin-bottom:12px;}
+.sa-item{background:var(--white);border:1.5px solid var(--line);border-radius:8px;padding:10px 13px;display:flex;align-items:center;gap:10px;cursor:pointer;transition:all .12s;}
+.sa-item:hover{border-color:var(--teal);}
+.sa-item.logged{border-color:var(--teal);background:var(--tL);}
+.sa-icon{font-size:18px;flex-shrink:0;}
+.sa-body{flex:1;}
+.sa-name{font-size:13px;font-weight:500;}
+.sa-desc{font-size:11px;color:var(--slate);margin-top:1px;}
+.sa-pts{font-family:var(--disp);font-size:16px;font-weight:700;color:var(--teal);white-space:nowrap;}
+.sa-pts.logged{color:var(--slate);text-decoration:line-through;}
+.sa-time{font-size:10px;font-family:var(--mono);color:var(--teal);margin-top:2px;}
+
+/* CALM */
+.calm-hero{border-radius:10px;padding:14px;margin-bottom:12px;border:1.5px solid;}
+.calm-hero.low{background:var(--tL);border-color:var(--tB);}
+.calm-hero.mid{background:var(--aL);border-color:var(--aB);}
+.calm-hero.high{background:var(--rL);border-color:var(--rB);}
+.ch-lbl{font-size:9px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.07em;margin-bottom:4px;}
+.ch-stress{font-family:var(--disp);font-size:32px;font-weight:700;line-height:1;}
+.ch-msg{font-size:12px;line-height:1.6;margin-top:5px;}
+.calm-hero.low .ch-lbl,.calm-hero.low .ch-stress{color:var(--teal);}
+.calm-hero.mid .ch-lbl,.calm-hero.mid .ch-stress{color:var(--amber);}
+.calm-hero.high .ch-lbl,.calm-hero.high .ch-stress{color:var(--red);}
+
+.calm-tools{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:11px;}
+@media(max-width:480px){.calm-tools{grid-template-columns:1fr;}}
+.ct{background:var(--white);border:1.5px solid var(--line);border-radius:9px;padding:12px;cursor:pointer;transition:all .15s;position:relative;}
+.ct:hover{border-color:var(--teal);transform:translateY(-1px);}
+.ct.done-tool{border-color:var(--teal);background:var(--tL);}
+.ct-icon{font-size:20px;margin-bottom:5px;}
+.ct-name{font-size:13px;font-weight:500;margin-bottom:2px;}
+.ct-desc{font-size:11px;color:var(--slate);line-height:1.5;}
+.ct-bottom{display:flex;align-items:center;justify-content:space-between;margin-top:6px;}
+.ct-time{font-size:9px;font-family:var(--mono);color:var(--slate);}
+.ct-pts{font-size:10px;font-family:var(--mono);padding:2px 6px;border-radius:3px;background:var(--tL);color:var(--teal);border:1px solid var(--tB);}
+.ct-stress{font-size:9px;font-family:var(--mono);padding:2px 6px;border-radius:3px;position:absolute;left:9px;top:9px;border:1px solid;}
+.ct-stress.sh{background:var(--rL);color:var(--red);border-color:var(--rB);}
+.ct-stress.sm{background:var(--aL);color:var(--amber);border-color:var(--aB);}
+.ct-stress.sl{background:var(--tL);color:var(--teal);border-color:var(--tB);}
+.ct-done-badge{position:absolute;left:9px;bottom:9px;font-size:10px;font-family:var(--mono);color:var(--teal);}
+
+/* TIMER */
+.timer-box{background:var(--ink);color:var(--white);border-radius:10px;padding:16px;margin-bottom:12px;text-align:center;display:none;}
+.timer-box.open{display:block;}
+.timer-name{font-size:11px;font-family:var(--mono);color:rgba(255,255,255,.5);margin-bottom:5px;text-transform:uppercase;}
+.timer-display{font-family:var(--disp);font-size:44px;font-weight:700;line-height:1;margin-bottom:10px;}
+.timer-btns{display:flex;gap:7px;justify-content:center;}
+.t-start{background:var(--teal);color:var(--white);border:none;border-radius:7px;padding:9px 20px;font-size:13px;cursor:pointer;font-family:var(--font);}
+.t-stop{background:rgba(255,255,255,.1);color:var(--white);border:1px solid rgba(255,255,255,.2);border-radius:7px;padding:9px 20px;font-size:13px;cursor:pointer;font-family:var(--font);}
+
+/* GOALS */
+.gtable{width:100%;border-collapse:collapse;font-size:12px;margin-bottom:11px;}
+.gtable th{text-align:right;padding:7px 8px;font-size:9px;font-family:var(--mono);color:var(--slate);text-transform:uppercase;letter-spacing:.06em;border-bottom:1.5px solid var(--ink);}
+.gtable td{padding:8px 8px;border-bottom:1px solid var(--line);vertical-align:middle;}
+.gtable tr:hover td{background:var(--warm);}
+.guts{display:flex;gap:3px;}
+.gut{border:1px solid var(--line);background:var(--warm);color:var(--slate);border-radius:4px;padding:3px 6px;font-size:10px;cursor:pointer;font-family:var(--font);}
+.gut.g1.sel{background:var(--rL);border-color:var(--rB);color:var(--red);}
+.gut.g2.sel{background:var(--aL);border-color:var(--aB);color:var(--amber);}
+.gut.g3.sel{background:var(--tL);border-color:var(--tB);color:var(--teal);}
+
+/* EVENING */
+.ev-list{display:flex;flex-direction:column;gap:4px;}
+.ev-item{background:var(--white);border:1.5px solid var(--line);border-radius:6px;padding:8px 10px;display:flex;align-items:center;gap:8px;cursor:pointer;}
+.ev-item.done{opacity:.4;}.ev-item.done .ttext{text-decoration:line-through;}
+
+/* IDENTITY */
+.aff-strip{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin-bottom:10px;}
+.aday{background:var(--white);border:1.5px solid var(--line);border-radius:5px;padding:6px 3px;text-align:center;cursor:pointer;font-size:10px;font-family:var(--mono);color:var(--slate);}
+.aday.on{background:var(--ink);color:var(--bg);border-color:var(--ink);}
+
+/* MODAL */
+.mbg{display:none;position:fixed;inset:0;background:rgba(13,13,20,.65);z-index:200;align-items:center;justify-content:center;}
+.mbg.open{display:flex;}
+.modal{background:var(--bg);border:1.5px solid var(--line);border-radius:11px;padding:16px;width:320px;max-width:92vw;}
+.modal h3{font-family:var(--disp);font-size:14px;font-weight:700;margin-bottom:10px;}
+.modal label{font-size:11px;color:var(--slate);display:block;margin-bottom:3px;}
+.modal input,.modal select{width:100%;background:var(--white);border:1.5px solid var(--line);border-radius:6px;padding:7px 9px;color:var(--ink);font-family:var(--font);font-size:12px;margin-bottom:8px;direction:rtl;outline:none;}
+.mbtns{display:flex;gap:6px;justify-content:flex-end;margin-top:4px;}
+.btnc{background:transparent;border:1.5px solid var(--line);color:var(--slate);border-radius:6px;padding:7px 12px;cursor:pointer;font-family:var(--font);font-size:12px;}
+.btns{background:var(--ink);border:none;color:var(--white);border-radius:6px;padding:7px 12px;cursor:pointer;font-family:var(--font);font-size:12px;}
+
+/* SAVE STATUS */
+.save-status{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--white);border-radius:20px;padding:7px 16px;font-size:11px;font-family:var(--mono);opacity:0;transition:opacity .3s;pointer-events:none;z-index:300;}
+.save-status.show{opacity:1;}
+
+/* BOTTOM NAV (mobile) */
+@media(max-width:600px){
+  .tabs{display:none;}
+  .bottom-nav{display:flex;position:fixed;bottom:0;left:0;right:0;background:var(--white);border-top:1px solid var(--line);z-index:100;padding:6px 0;}
+  .bn-item{flex:1;text-align:center;cursor:pointer;padding:4px 2px;}
+  .bn-icon{font-size:18px;}
+  .bn-label{font-size:9px;font-family:var(--mono);color:var(--slate);margin-top:2px;}
+  .bn-item.active .bn-label{color:var(--teal);}
+}
+@media(min-width:601px){.bottom-nav{display:none;}}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- HEADER -->
+<div class="hdr">
+  <div>
+    <div class="logo">MIND <span>CMD</span></div>
+    <div style="font-size:10px;color:var(--slate);font-family:var(--mono);margin-top:2px;">המערכת דואגת — אתה חי</div>
+  </div>
+  <div class="hdr-r">
+    <div id="dateStr">טוען...</div>
+    <div><span class="sync-dot" id="syncDot"></span><span id="syncTxt" style="font-size:10px;">מחבר...</span></div>
+  </div>
+</div>
+
+<!-- TOTAL SCORE RING -->
+<div class="score-ring-wrap">
+  <div class="total-score">
+    <svg class="ring-svg" width="70" height="70" viewBox="0 0 70 70">
+      <circle cx="35" cy="35" r="28" fill="none" stroke="#ede9e0" stroke-width="6"/>
+      <circle id="ringCircle" cx="35" cy="35" r="28" fill="none" stroke="#2a7d6f" stroke-width="6"
+        stroke-dasharray="175.9" stroke-dashoffset="175.9" stroke-linecap="round"
+        transform="rotate(-90 35 35)" style="transition:stroke-dashoffset .6s ease;"/>
+    </svg>
+    <div style="position:absolute;margin-top:-54px;margin-right:0;width:70px;text-align:center;">
+      <div class="ts-num" id="totalScore" style="font-size:20px;">0</div>
+      <div class="ts-lbl" style="font-size:8px;">ציון</div>
+    </div>
+  </div>
+  <div style="position:relative;margin-right:8px;">
+    <svg class="ring-svg" width="70" height="70" viewBox="0 0 70 70" style="position:absolute;top:0;right:0;"></svg>
+    <div class="ts-num" id="totalScoreMain" style="font-family:var(--disp);font-size:32px;font-weight:700;color:var(--teal);">0</div>
+    <div class="ts-lbl">ציון יומי כולל</div>
+  </div>
+  <div class="ring-scores">
+    <div class="rs"><div class="rs-val g" id="rs-fit">0</div><div class="rs-lbl">כושר</div></div>
+    <div class="rs"><div class="rs-val w" id="rs-well">0</div><div class="rs-lbl">wellness</div></div>
+    <div class="rs"><div class="rs-val g" id="rs-task">0</div><div class="rs-lbl">משימות</div></div>
+    <div class="rs"><div class="rs-val g" id="rs-mind">0</div><div class="rs-lbl">מנטלי</div></div>
+    <div class="rs"><div class="rs-val w" id="rs-biz">0</div><div class="rs-lbl">עסקים</div></div>
+    <div class="rs"><div class="rs-val g" id="rs-life">0</div><div class="rs-lbl">חיים</div></div>
+  </div>
+</div>
+
+<div class="tabs">
+  <div class="tab active" data-tab="home">🏠 בית</div>
+  <div class="tab" data-tab="tasks">📋 משימות</div>
+  <div class="tab" data-tab="score">⭐ ניקוד</div>
+  <div class="tab" data-tab="goals">🎯 יעדים</div>
+  <div class="tab" data-tab="calm">🧘 הרגעה</div>
+  <div class="tab" data-tab="identity">🪞 אני</div>
+</div>
+
+<!-- HOME -->
+<div class="view active" id="view-home">
+  <div class="whoop">
+    <div style="font-size:17px;">⌚</div>
+    <div class="wm-row">
+      <div class="wm"><div class="wv g" id="wR">72%</div><div class="wl">Recovery</div></div>
+      <div class="wm"><div class="wv o" id="wH">58ms</div><div class="wl">HRV</div></div>
+      <div class="wm"><div class="wv g" id="wS">7.2h</div><div class="wl">שינה</div></div>
+      <div class="wm"><div class="wv o" id="wSt">8.4</div><div class="wl">Strain</div></div>
+    </div>
+    <div class="wmsg" id="whoopMsg">Recovery טוב</div>
+    <button class="wedit" onclick="openModal('whoopModal')">עדכן</button>
+  </div>
+
+  <div class="peace">
+    <div class="pl">🧘 עומס</div>
+    <div class="pt"><div class="pf" id="pFill" style="width:35%"></div></div>
+    <div class="pn" id="pNum">65%</div>
+    <div class="pm" id="pMsg">עומס סביר</div>
+  </div>
+
+  <div id="alertBox"></div>
+
+  <div class="top3-card">
+    <div class="t3hdr">
+      <div class="t3title">3 הדברים שלך היום</div>
+      <div class="aibadge">מומלץ</div>
+    </div>
+    <div id="top3List"></div>
+  </div>
+
+  <div class="sh"><div class="sh-lbl">הערכים שלי</div><div class="sh-line"></div></div>
+  <div class="val-row">
+    <div class="vc on">🧘 נוכחות</div>
+    <div class="vc on">🎯 ישירות</div>
+    <div class="vc on">💪 אחריות</div>
+    <div class="vc on">💜 חמלה</div>
+    <div class="vc on">📈 צמיחה</div>
+    <div class="vc on">⚡ שלמות</div>
+  </div>
+
+  <div class="aff" id="affMain">
+    <div class="aff-bg-l">ו</div>
+    <div class="aff-day">יום שישי</div>
+    <div class="aff-t" id="affT">שישי. יש לך זמן לסגור 3 דברים ולפנות את הראש.</div>
+    <div class="aff-s" id="affS">ערב — גוף באימון, ראש בחופשה. מגיע לך.</div>
+  </div>
+
+  <div class="rest-grid">
+    <div class="rb t"><div class="rb-title">🌅 שגרת בוקר</div><div class="rb-text">קפה · מקלחת · מתיחות · תפילה · 10 עמודות</div></div>
+    <div class="rb a"><div class="rb-title">🏋 אימון 18–20 כפוי</div><div class="rb-text">הטלפון בחוץ — הגוף כאן</div></div>
+    <div class="rb p"><div class="rb-title">☕ הפסקה 13:00 — 20 דק</div><div class="rb-text">לא עבודה · לא טלפון</div></div>
+    <div class="rb p"><div class="rb-title">💜 זמן בת זוג אחרי 21:00</div><div class="rb-text">נוכחות מלאה. לא "עוד דבר".</div></div>
+  </div>
+
+  <div class="sh"><div class="sh-lbl">לכידה מהירה</div><div class="sh-line"></div></div>
+  <div class="capture">
+    <input id="qi" placeholder="מה יושב בראש? Enter ומשחרר...">
+    <button class="cbtn" onclick="quickCap()">הוסף</button>
+  </div>
+
+  <div style="background:var(--tL);border:1.5px solid var(--tB);border-radius:8px;padding:10px 12px;font-size:12px;color:var(--teal);line-height:1.6;" id="eveningBar">
+    ✓ טען נתונים כדי לבדוק מצב ב-21:00
+  </div>
+</div>
+
+<!-- TASKS -->
+<div class="view" id="view-tasks">
+  <div class="capture">
+    <input id="ti" placeholder="משימה חדשה...">
+    <select class="qsel" id="tq">
+      <option value="auto">🤖 אוטו</option>
+      <option value="q1">🔴 Q1</option>
+      <option value="q2">🟡 Q2</option>
+      <option value="q3">🟢 Q3</option>
+      <option value="q4">🔵 Q4</option>
+      <option value="brain">🧠 פריקה</option>
+      <option value="delegate">👤 האצל</option>
+    </select>
+    <button class="cbtn" onclick="capTask()">הוסף</button>
+  </div>
+  <div id="alertBox2"></div>
+  <div class="qgrid">
+    <div class="quad q1"><div class="qlbl">Q1 — עכשיו</div><div class="qname">דחוף + חשוב</div><div class="tlist" id="tl-q1"></div></div>
+    <div class="quad q2"><div class="qlbl">Q2 — תכנן</div><div class="qname">חשוב, לא דחוף</div><div class="tlist" id="tl-q2"></div></div>
+    <div class="quad q3"><div class="qlbl">Q3 — האצל</div><div class="qname">דחוף, לא חשוב</div><div class="tlist" id="tl-q3"></div></div>
+    <div class="quad q4"><div class="qlbl">Q4 — אחר כך</div><div class="qname">לא דחוף</div><div class="tlist" id="tl-q4"></div></div>
+  </div>
+  <div class="sh"><div class="sh-lbl">פריקת ראש</div><div class="sh-line"></div></div>
+  <div class="tlist" id="tl-brain"></div>
+  <div class="sh"><div class="sh-lbl">האצלות</div><div class="sh-line"></div></div>
+  <div class="tlist" id="tl-del"></div>
+</div>
+
+<!-- SCORE -->
+<div class="view" id="view-score">
+  <div class="sh"><div class="sh-lbl">ניקוד לפי תחום — לחץ לרישום</div><div class="sh-line"></div></div>
+  <div class="score-domain-grid" id="domainGrid"></div>
+  <div class="sh"><div class="sh-lbl">פעולות ניתנות לניקוד היום</div><div class="sh-line"></div></div>
+  <div class="score-actions" id="scoreActions"></div>
+  <div style="background:var(--white);border:1.5px solid var(--line);border-radius:9px;padding:12px;margin-bottom:11px;">
+    <div class="sh" style="margin-bottom:8px;"><div class="sh-lbl">סגירת יום — 21:00</div><div class="sh-line"></div></div>
+    <div style="border-radius:7px;padding:9px 11px;font-size:12px;line-height:1.6;margin-bottom:9px;" id="eveningStatus"></div>
+    <div class="ev-list">
+      <div class="ev-item" id="ev0" onclick="tEv(0)"><div class="chk" id="ec0"><svg class="chkv" width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4l3 3 5-6" stroke="white" stroke-width="1.5" stroke-linecap="round"/></svg></div><div class="ttext">סקרתי מה עשיתי היום</div></div>
+      <div class="ev-item" id="ev1" onclick="tEv(1)"><div class="chk" id="ec1"><svg class="chkv" width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4l3 3 5-6" stroke="white" stroke-width="1.5" stroke-linecap="round"/></svg></div><div class="ttext">פרקתי את הראש — הכל במערכת</div></div>
+      <div class="ev-item" id="ev2" onclick="tEv(2)"><div class="chk" id="ec2"><svg class="chkv" width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4l3 3 5-6" stroke="white" stroke-width="1.5" stroke-linecap="round"/></svg></div><div class="ttext">הכנתי 3 דברים למחר</div></div>
+      <div class="ev-item" id="ev3" onclick="tEv(3)"><div class="chk" id="ec3"><svg class="chkv" width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4l3 3 5-6" stroke="white" stroke-width="1.5" stroke-linecap="round"/></svg></div><div class="ttext">התאמנתי — הגוף היה כאן</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- GOALS -->
+<div class="view" id="view-goals">
+  <div style="display:flex;gap:6px;margin-bottom:11px;flex-wrap:wrap;">
+    <input id="gi" placeholder="יעד חדש..." style="flex:1;min-width:110px;background:var(--white);border:1.5px solid var(--line);border-radius:6px;padding:8px 10px;color:var(--ink);font-family:var(--font);font-size:12px;direction:rtl;outline:none;">
+    <input type="date" id="gd" style="background:var(--white);border:1.5px solid var(--line);border-radius:6px;padding:7px 8px;color:var(--ink);font-family:var(--font);font-size:11px;outline:none;">
+    <select id="gt" style="background:var(--white);border:1.5px solid var(--line);border-radius:6px;padding:7px 8px;color:var(--ink);font-family:var(--font);font-size:11px;"><option value="monthly">חודשי</option><option value="quarterly">רבעוני</option></select>
+    <select id="ga" style="background:var(--white);border:1.5px solid var(--line);border-radius:6px;padding:7px 8px;color:var(--ink);font-family:var(--font);font-size:11px;"><option value="biz">עסקים</option><option value="health">כושר</option><option value="finance">כלכלי</option><option value="values">זוגיות/ערכים</option><option value="learn">למידה</option><option value="wellbeing">וול-ביינג</option></select>
+    <button class="cbtn" onclick="addGoal()">שמור</button>
+  </div>
+  <div class="sh"><div class="sh-lbl">חודשי</div><div class="sh-line"></div></div>
+  <table class="gtable"><thead><tr><th>יעד</th><th>תחום</th><th>ימים</th><th>תחושת בטן</th><th></th></tr></thead><tbody id="monthly-tb"></tbody></table>
+  <div class="sh"><div class="sh-lbl">רבעוני</div><div class="sh-line"></div></div>
+  <table class="gtable"><thead><tr><th>יעד</th><th>תחום</th><th>ימים</th><th>תחושת בטן</th><th></th></tr></thead><tbody id="quarterly-tb"></tbody></table>
+</div>
+
+<!-- CALM -->
+<div class="view" id="view-calm">
+  <div class="calm-hero" id="calmHero">
+    <div class="ch-lbl">עומס מנטלי עכשיו</div>
+    <div class="ch-stress" id="chStress">—</div>
+    <div class="ch-msg" id="chMsg">טוען...</div>
+  </div>
+  <div id="timerBox" class="timer-box">
+    <div class="timer-name" id="timerName">כלי</div>
+    <div class="timer-display" id="timerDisplay">5:00</div>
+    <div class="timer-btns">
+      <button class="t-start" onclick="startTimer()">▶ התחל</button>
+      <button class="t-stop" onclick="stopTimer()">✕ סגור</button>
+    </div>
+  </div>
+  <div class="calm-tools" id="calmGrid"></div>
+</div>
+
+<!-- IDENTITY -->
+<div class="view" id="view-identity">
+  <div style="background:var(--ink);color:var(--white);border-radius:10px;padding:14px;margin-bottom:10px;">
+    <div style="font-family:var(--disp);font-size:14px;font-weight:700;margin-bottom:6px;">⌚ השעון שרצית תמיד</div>
+    <div style="font-size:12px;color:rgba(255,255,255,.7);line-height:1.7;">כל Q1 שסוגר = צעד. כל שבוע מעל 70% = שבוע שמקרב. לא בזכות מזל — בזכות שיטה.</div>
+  </div>
+  <div style="background:var(--white);border:1.5px solid var(--line);border-radius:9px;padding:12px;margin-bottom:9px;">
+    <div class="sh" style="margin-bottom:7px;"><div class="sh-lbl">המסע שלך</div><div class="sh-line"></div></div>
+    <div style="font-size:13px;line-height:2.1;">
+      <span style="color:var(--red);">✗</span> האיש שפחד לפתוח עסק ולא אהב את עצמו<br>
+      <span style="color:var(--amber);">→</span> האיש שפתח עסק, בנה צוות, ועובד על עצמו<br>
+      <span style="color:var(--teal);font-weight:500;">✓</span> האיש שיגיע לשם — כי הוא כבר בדרך
+    </div>
+  </div>
+  <div style="background:var(--white);border:1.5px solid var(--line);border-radius:9px;padding:12px;margin-bottom:9px;">
+    <div class="sh" style="margin-bottom:7px;"><div class="sh-lbl">כשהאדרנלין עולה</div><div class="sh-line"></div></div>
+    <div style="font-size:12px;color:var(--slate);line-height:1.9;">
+      אתה לא נעים פחות כי אתה רע.<br>
+      אתה נעים פחות כי <b>הראש שלך עמוס מדי</b>.<br>
+      ראש פנוי = נוכחות = אהבה = שקט.<br>
+      <b>זה מה שהמערכת הזאת עושה בשבילך.</b>
+    </div>
+  </div>
+  <div class="sh"><div class="sh-lbl">אפירמציה יומית</div><div class="sh-line"></div></div>
+  <div class="aff-strip" id="affStrip"></div>
+  <div style="background:var(--white);border:1.5px solid var(--line);border-radius:9px;padding:12px;" id="affFull"></div>
+</div>
+
+</div><!-- /app -->
+
+<!-- WHOOP MODAL -->
+<div class="mbg" id="whoopModal">
+  <div class="modal">
+    <h3>עדכון WHOOP — בוקר</h3>
+    <label>Recovery %</label><input id="wh-r" type="number" min="0" max="100" placeholder="72">
+    <label>HRV (ms)</label><input id="wh-h" type="number" placeholder="58">
+    <label>שעות שינה</label><input id="wh-s" type="number" step="0.1" placeholder="7.2">
+    <label>Strain (0–21)</label><input id="wh-st" type="number" step="0.1" placeholder="8.4">
+    <div style="background:var(--tL);border-radius:5px;padding:7px 9px;font-size:10px;color:var(--teal);margin-bottom:8px;border:1px solid var(--tB);">💡 30 שניות: פתח WHOOP → ראה מספרים → הכנס כאן</div>
+    <div class="mbtns">
+      <button class="btnc" onclick="closeModal('whoopModal')">ביטול</button>
+      <button class="btns" onclick="saveWhoop()">שמור</button>
+    </div>
+  </div>
+</div>
+
+<div class="save-status" id="saveStatus">נשמר ✓</div>
+
+<!-- BOTTOM NAV (mobile) -->
+<div class="bottom-nav">
+  <div class="bn-item active" data-tab="home" onclick="sw('home',this)"><div class="bn-icon">🏠</div><div class="bn-label">בית</div></div>
+  <div class="bn-item" data-tab="tasks" onclick="sw('tasks',this)"><div class="bn-icon">📋</div><div class="bn-label">משימות</div></div>
+  <div class="bn-item" data-tab="score" onclick="sw('score',this)"><div class="bn-icon">⭐</div><div class="bn-label">ניקוד</div></div>
+  <div class="bn-item" data-tab="goals" onclick="sw('goals',this)"><div class="bn-icon">🎯</div><div class="bn-label">יעדים</div></div>
+  <div class="bn-item" data-tab="calm" onclick="sw('calm',this)"><div class="bn-icon">🧘</div><div class="bn-label">הרגעה</div></div>
+  <div class="bn-item" data-tab="identity" onclick="sw('identity',this)"><div class="bn-icon">🪞</div><div class="bn-label">אני</div></div>
+</div>
+
+<!-- FIREBASE + APP SCRIPT -->
+<script type="module">
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js';
+import { getFirestore, doc, setDoc, getDoc, collection, addDoc, query, where, getDocs, orderBy, limit } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js';
+
+const firebaseConfig = {
+  apiKey: "AIzaSyC_vBHMr7AKbtFI0BxupZsEX7_Ot7BD7Cw",
+  authDomain: "well-being-lidor.firebaseapp.com",
+  projectId: "well-being-lidor",
+  storageBucket: "well-being-lidor.firebasestorage.app",
+  messagingSenderId: "915673198464",
+  appId: "1:915673198464:web:fa4607061749c0d1c4db65"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+
+// ─── STATE ───
+const TODAY = new Date().toISOString().slice(0,10);
+const USER_ID = 'lidor';
+
+let state = {
+  tasks: [],
+  goals: [],
+  whoop: {recovery:72,hrv:58,sleep:7.2,strain:8.4},
+  scores: {fit:0,well:0,task:0,mind:0,biz:0,life:0},
+  loggedActions: {},
+  calmUsed: {},
+  evDone: [false,false,false,false],
+  affDay: 'fri'
+};
+
+let saving = false;
+
+// ─── SCORE ACTIONS (what earns points) ───
+const SCORE_ACTIONS = [
+  {id:'workout',name:'אימון מלא',desc:'חדר כושר / ריצה / שחייה / אגרוף',icon:'🏋',pts:20,domain:'fit',color:'var(--amber)'},
+  {id:'walk30',name:'הליכה 30 דקות',desc:'יציאה לאוויר ללא טלפון',icon:'🚶',pts:12,domain:'fit',color:'var(--amber)'},
+  {id:'walk10',name:'הליכה 10 דקות',desc:'גם 10 דקות נספרות',icon:'🚶',pts:5,domain:'fit',color:'var(--amber)'},
+  {id:'sun10',name:'10 דקות בשמש',desc:'ויטמין D ואנרגיה טבעית',icon:'☀️',pts:5,domain:'well',color:'var(--teal)'},
+  {id:'stretch',name:'מתיחות 5 דקות',desc:'צוואר, כתפיים, גב',icon:'🧘',pts:5,domain:'well',color:'var(--teal)'},
+  {id:'meditation',name:'מדיטציה / נשימות',desc:'5 דקות מינימום',icon:'🫁',pts:8,domain:'mind',color:'var(--teal)'},
+  {id:'cold_shower',name:'מקלחת קרה',desc:'30 שניות קרה — reset עצבי',icon:'🚿',pts:8,domain:'well',color:'var(--teal)'},
+  {id:'reading',name:'קריאה 10 עמודות',desc:'ספר — כבר בשגרת הבוקר שלך',icon:'📖',pts:5,domain:'life',color:'var(--pur)'},
+  {id:'no_phone_meal',name:'ארוחה ללא מסך',desc:'נוכחות מלאה בארוחה',icon:'🍽️',pts:5,domain:'life',color:'var(--pur)'},
+  {id:'couple_time',name:'זמן איכות עם הבת זוג',desc:'נוכחות מלאה אחרי 21:00',icon:'💜',pts:10,domain:'life',color:'var(--pur)'},
+  {id:'brain_dump',name:'פריקת ראש מלאה',desc:'כל המחשבות הוצאו החוצה',icon:'🧠',pts:8,domain:'mind',color:'var(--teal)'},
+  {id:'q1_done',name:'Q1 הושלם',desc:'משימה דחופה וחשובה בוצעה',icon:'✅',pts:15,domain:'task',color:'var(--red)'},
+  {id:'delegate',name:'האצלה בוצעה',desc:'מסרתי משימה לאחר ושחררתי',icon:'👤',pts:8,domain:'mind',color:'var(--pur)'},
+  {id:'morning_routine',name:'שגרת בוקר מלאה',desc:'קפה + מקלחת + מתיחות + תפילה + קריאה',icon:'🌅',pts:12,domain:'life',color:'var(--teal)'},
+];
+
+const DOMAIN_INFO = {
+  fit: {name:'כושר',icon:'💪',color:'var(--amber)',max:40},
+  well: {name:'Wellness',icon:'🌿',color:'var(--teal)',max:30},
+  task: {name:'משימות',icon:'✅',color:'var(--red)',max:30},
+  mind: {name:'מנטלי',icon:'🧠',color:'var(--pur)',max:25},
+  biz: {name:'עסקים',icon:'📈',color:'#2d7d6f',max:20},
+  life: {name:'חיים',icon:'💜',color:'var(--pur)',max:25},
+};
+
+const AFFS = {
+  sun:{t:"שבוע חדש. הוא לא יודע עדיין מה מחכה לו.",s:"Q1 ראשון עד 11:00 — ואז שאר היום יהיה קל."},
+  mon:{t:"אנשים שמצליחים לא מחכים למצב רוח.",s:"פתח את המשימה הכי מפחידה. תגמור אותה."},
+  tue:{t:"שלישי. היום שאנשים נופלים. לא אתה.",s:"משימה שדחית? 2 דקות. עשה אותה עכשיו."},
+  wed:{t:"אמצע השבוע. מה לא נגעת בו מאז ראשון?",s:"האצל. שחרר. הראש שלך לדברים שרק אתה יכול."},
+  thu:{t:"חמישי. כל מה שדחית — זה יום הסגירה.",s:"איביזה? מלון? 30 דקות, קריטריון ברור, וסיום."},
+  fri:{t:"שישי. יש לך זמן לסגור 3 דברים ולפנות.",s:"ערב — גוף באימון, ראש בחופשה. מגיע לך."},
+  sat:{t:"שבת. גם גיבורים נחים.",s:"אתה לא עצלן — אתה מטעין כוח לשבוע הבא."}
+};
+
+const CALM_TOOLS = [
+  {id:'walk',name:'הליכה 30 דקות',desc:'ללא טלפון. רק רגליים וראש.',icon:'🚶',mins:30,stress:'h',scoreId:'walk30'},
+  {id:'box_breath',name:'נשימת קופסה',desc:'שאיפה 4 · עצירה 4 · נשיפה 4 · עצירה 4. ×5',icon:'🫁',mins:5,stress:'m',scoreId:'meditation'},
+  {id:'boxing',name:'אימון אגרוף',desc:'5 דקות על השק — פריקת אדרנלין',icon:'🥊',mins:5,stress:'h',scoreId:'workout'},
+  {id:'dance',name:'ריקוד 5 דקות',desc:'מוזיקה שאתה אוהב. תנועה חופשית.',icon:'🎵',mins:5,stress:'m',scoreId:null},
+  {id:'cold',name:'מקלחת קרה 2 דקות',desc:'30 שניות קרה — reset מיידי',icon:'🚿',mins:2,stress:'h',scoreId:'cold_shower'},
+  {id:'gratitude',name:'3 דברים טובים',desc:'כתוב 3 דברים שאתה מודה עליהם',icon:'✍️',mins:3,stress:'l',scoreId:null},
+  {id:'stretch2',name:'מתיחות 5 דקות',desc:'צוואר, כתפיים, גב תחתון',icon:'🧘',mins:5,stress:'m',scoreId:'stretch'},
+  {id:'coffee_no_screen',name:'הפסקת קפה ללא מסך',desc:'10 דקות. קפה ביד. לא טלפון.',icon:'☕',mins:10,stress:'l',scoreId:null},
+];
+
+// ─── FIREBASE SYNC ───
+function setSyncStatus(s){
+  const dot=document.getElementById('syncDot');
+  const txt=document.getElementById('syncTxt');
+  if(!dot||!txt) return;
+  dot.className='sync-dot'+(s==='ok'?'':s==='saving'?' saving':' error');
+  txt.textContent={ok:'מסונכרן',saving:'שומר...',error:'שגיאת חיבור',loading:'טוען...'}[s]||s;
+}
+
+async function saveToFirebase(){
+  if(saving) return;
+  saving=true;setSyncStatus('saving');
+  try{
+    await setDoc(doc(db,'users',USER_ID,'daily',TODAY),{
+      tasks:state.tasks,
+      goals:state.goals,
+      whoop:state.whoop,
+      loggedActions:state.loggedActions,
+      calmUsed:state.calmUsed,
+      evDone:state.evDone,
+      updatedAt:new Date().toISOString()
+    });
+    // save scores separately for history
+    await setDoc(doc(db,'users',USER_ID,'scores',TODAY),{
+      ...state.scores,
+      total:calcTotal(),
+      date:TODAY
+    });
+    setSyncStatus('ok');
+    showSave();
+  }catch(e){
+    console.error(e);setSyncStatus('error');
+    localStorage.setItem('mindcmd_backup',JSON.stringify(state));
+  }finally{saving=false;}
+}
+
+async function loadFromFirebase(){
+  setSyncStatus('loading');
+  try{
+    const snap=await getDoc(doc(db,'users',USER_ID,'daily',TODAY));
+    if(snap.exists()){
+      const d=snap.data();
+      if(d.tasks) state.tasks=d.tasks;
+      if(d.goals) state.goals=d.goals;
+      if(d.whoop) state.whoop=d.whoop;
+      if(d.loggedActions) state.loggedActions=d.loggedActions;
+      if(d.calmUsed) state.calmUsed=d.calmUsed;
+      if(d.evDone) state.evDone=d.evDone;
+    } else {
+      // try loading tasks/goals from yesterday
+      const yd=new Date();yd.setDate(yd.getDate()-1);
+      const ydStr=yd.toISOString().slice(0,10);
+      const ydSnap=await getDoc(doc(db,'users',USER_ID,'daily',ydStr));
+      if(ydSnap.exists()&&ydSnap.data().goals){
+        state.goals=ydSnap.data().goals;
+      }
+    }
+    setSyncStatus('ok');
+    recalcScores();
+    renderAll();
+  }catch(e){
+    console.error(e);setSyncStatus('error');
+    const backup=localStorage.getItem('mindcmd_backup');
+    if(backup){const d=JSON.parse(backup);Object.assign(state,d);}
+    renderAll();
+  }
+}
+
+let saveTimer=null;
+function scheduleSave(){
+  if(saveTimer) clearTimeout(saveTimer);
+  saveTimer=setTimeout(saveToFirebase,1200);
+}
+
+function showSave(){
+  const el=document.getElementById('saveStatus');
+  if(!el) return;
+  el.classList.add('show');
+  setTimeout(()=>el.classList.remove('show'),1800);
+}
+
+// ─── SCORE LOGIC ───
+function recalcScores(){
+  const s={fit:0,well:0,task:0,mind:0,biz:0,life:0};
+  // from logged actions
+  Object.keys(state.loggedActions).forEach(id=>{
+    const a=SCORE_ACTIONS.find(x=>x.id===id);
+    if(a) s[a.domain]=(s[a.domain]||0)+a.pts;
+  });
+  // from tasks done
+  const q1done=state.tasks.filter(t=>t.quadrant==='q1'&&t.done).length;
+  const q2done=state.tasks.filter(t=>t.quadrant==='q2'&&t.done).length;
+  const delDone=state.tasks.filter(t=>t.quadrant==='delegate'&&t.done).length;
+  const brainCount=state.tasks.filter(t=>t.quadrant==='brain').length;
+  s.task+=q1done*15+q2done*8;
+  s.mind+=delDone*8+(brainCount>=3?10:brainCount*3);
+  s.biz+=q1done*5+q2done*3;
+  // whoop bonus
+  if(state.whoop.recovery>=80) s.well+=10;
+  else if(state.whoop.recovery>=60) s.well+=5;
+  if(state.whoop.sleep>=7.5) s.well+=8;
+  else if(state.whoop.sleep>=6.5) s.well+=4;
+  // cap domains
+  Object.keys(s).forEach(k=>s[k]=Math.min(s[k],DOMAIN_INFO[k]?.max||30));
+  state.scores=s;
+  updateScoreUI();
+}
+
+function calcTotal(){
+  return Math.min(Object.values(state.scores).reduce((a,b)=>a+b,0),100);
+}
+
+function updateScoreUI(){
+  const total=calcTotal();
+  const color=total>=70?'var(--teal)':total>=40?'var(--amber)':'var(--red)';
+  const el=id=>document.getElementById(id);
+  if(el('totalScoreMain')){el('totalScoreMain').textContent=total;el('totalScoreMain').style.color=color;}
+  // ring
+  const circ=el('ringCircle');
+  if(circ){
+    const r=28,perim=2*Math.PI*r;
+    circ.style.strokeDashoffset=perim-(perim*total/100);
+    circ.style.stroke=color;
+  }
+  // domains
+  const keys=['fit','well','task','mind','biz','life'];
+  keys.forEach(k=>{
+    const rsEl=el('rs-'+k);
+    if(rsEl){
+      rsEl.textContent=state.scores[k]||0;
+      const max=DOMAIN_INFO[k]?.max||30;
+      const pct=(state.scores[k]||0)/max*100;
+      rsEl.className='rs-val '+(pct>=70?'g':pct>=40?'w':'b');
+    }
+  });
+}
+
+// ─── RENDER SCORE TAB ───
+function renderDomainGrid(){
+  const grid=document.getElementById('domainGrid');
+  if(!grid) return;
+  grid.innerHTML='';
+  Object.entries(DOMAIN_INFO).forEach(([key,info])=>{
+    const val=state.scores[key]||0;
+    const pct=Math.round(val/info.max*100);
+    const card=document.createElement('div');
+    card.className='sd-card';
+    card.innerHTML=`
+      <div class="sd-icon">${info.icon}</div>
+      <div class="sd-val" style="color:${info.color}">${val}</div>
+      <div class="sd-lbl">${info.name}</div>
+      <div class="sd-bar"><div class="sd-fill" style="background:${info.color};width:${pct}%"></div></div>
+      <div class="sd-today" style="color:${info.color}">/${info.max} מקסימום</div>
+    `;
+    grid.appendChild(card);
+  });
+}
+
+function renderScoreActions(){
+  const container=document.getElementById('scoreActions');
+  if(!container) return;
+  container.innerHTML='';
+  SCORE_ACTIONS.forEach(a=>{
+    const logged=state.loggedActions[a.id];
+    const div=document.createElement('div');
+    div.className='sa-item'+(logged?' logged':'');
+    div.onclick=()=>logAction(a.id);
+    div.innerHTML=`
+      <div class="sa-icon">${a.icon}</div>
+      <div class="sa-body">
+        <div class="sa-name">${a.name}</div>
+        <div class="sa-desc">${a.desc}</div>
+        ${logged?`<div class="sa-time">✓ בוצע ב-${logged}</div>`:''}
+      </div>
+      <div class="sa-pts${logged?' logged':''}" style="color:${logged?'var(--slate)':'var(--teal)'}">+${a.pts}</div>
+    `;
+    container.appendChild(div);
+  });
+}
+
+function logAction(id){
+  if(state.loggedActions[id]) return;
+  const now=new Date();
+  state.loggedActions[id]=now.getHours()+':'+String(now.getMinutes()).padStart(2,'0');
+  recalcScores();
+  renderScoreActions();
+  renderDomainGrid();
+  scheduleSave();
+  // flash feedback
+  showSave();
+}
+
+// ─── TASKS ───
+function getId(){return Date.now()+Math.random();}
+function dOld(c){return Math.floor((Date.now()-c)/864e5);}
+function dLeft(d){if(!d) return null;return Math.ceil((new Date(d)-new Date())/864e5);}
+
+function autoQ(t){
+  const l=t.toLowerCase();
+  if(['לבקש','שהוא','שהיא','להזכיר ל','לעדכן מ'].some(w=>l.includes(w))) return 'delegate';
+  if(['מציק','מטריד','יושב','מסתובב','לא שוכח'].some(w=>l.includes(w))) return 'brain';
+  const u=['עכשיו','דחוף','היום','מיד','חייב','תשלום','פגישה','לקוח'].some(w=>l.includes(w));
+  const i=['גיוס','עובד','אסטרטגיה','הכנסה','קמפיין','צמיחה','פיתוח'].some(w=>l.includes(w));
+  if(u&&i) return 'q1';if(!u&&i) return 'q2';if(u&&!i) return 'q3';return 'q2';
+}
+
+function addTask(text,q,deadline,who,quick){
+  const quad=q==='auto'?autoQ(text):q;
+  const acc={q1:'ar',q2:'aa',q3:'at',q4:'as',delegate:'',brain:''}[quad]||'';
+  state.tasks.push({id:getId(),text,quadrant:quad,done:false,created:Date.now(),deadline:deadline||'',who:who||'',quick:!!quick,acc});
+  renderAll();scheduleSave();
+}
+
+window.quickCap=function(){
+  const i=document.getElementById('qi');
+  if(!i.value.trim()) return;
+  addTask(i.value.trim(),'auto','','',false);i.value='';
+};
+window.capTask=function(){
+  const i=document.getElementById('ti'),q=document.getElementById('tq').value;
+  if(!i.value.trim()) return;
+  addTask(i.value.trim(),q,'','',false);i.value='';
+};
+
+['qi','ti'].forEach(id=>{
+  const attach=()=>{
+    const el=document.getElementById(id);
+    if(!el) return;
+    el.addEventListener('keydown',e=>{if(e.key==='Enter'){id==='qi'?quickCap():capTask();}});
+  };
+  setTimeout(attach,300);
+});
+
+function makeTaskEl(t){
+  const div=document.createElement('div');
+  div.className='task '+(t.acc||'')+(t.done?' done':'');
+  div.onclick=()=>{
+    t.done=!t.done;
+    if(t.done&&t.quadrant==='q1') logAction('q1_done');
+    if(t.done&&t.quadrant==='delegate') logAction('delegate');
+    renderAll();scheduleSave();
+  };
+  const chk=document.createElement('div');chk.className='chk';
+  chk.innerHTML='<svg class="chkv" width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4l3 3 5-6" stroke="white" stroke-width="1.5" stroke-linecap="round"/></svg>';
+  const body=document.createElement('div');body.className='tbody';
+  const txt=document.createElement('div');txt.className='ttext';txt.textContent=t.text;
+  const meta=document.createElement('div');meta.className='tmeta';
+  const dl=dLeft(t.deadline);
+  if(dl!==null){const b=document.createElement('span');b.className='badge '+(dl<=0?'bo':dl<=3?'bw':'bg');b.textContent=dl<=0?'⚠ פג':dl+'ד';meta.appendChild(b);}
+  const old=dOld(t.created);
+  if(old>=3&&!t.done){const b=document.createElement('span');b.className='badge bo';b.textContent=old+' ימים';meta.appendChild(b);}
+  body.appendChild(txt);if(meta.children.length) body.appendChild(meta);
+  const db=document.createElement('button');db.className='tdel';db.textContent='×';
+  db.onclick=e=>{e.stopPropagation();state.tasks=state.tasks.filter(x=>x.id!==t.id);renderAll();scheduleSave();};
+  div.appendChild(chk);div.appendChild(body);div.appendChild(db);
+  return div;
+}
+
+function renderList(id,items){
+  const el=document.getElementById(id);if(!el) return;
+  el.innerHTML='';
+  if(!items.length){el.innerHTML='<div class="empty">ריק ✓</div>';return;}
+  items.forEach(t=>el.appendChild(makeTaskEl(t)));
+}
+
+function calcPeace(){
+  const open=state.tasks.filter(t=>!t.done&&t.quadrant!=='brain').length;
+  const brain=state.tasks.filter(t=>t.quadrant==='brain').length;
+  return Math.min(Math.round((open+brain*0.5)*7),100);
+}
+
+function updatePeace(){
+  const pct=calcPeace();const inv=100-pct;
+  const fill=document.getElementById('pFill');if(fill) fill.style.width=pct+'%';
+  const num=document.getElementById('pNum');if(num) num.textContent=inv+'%';
+  const msg=document.getElementById('pMsg');
+  if(msg) msg.textContent=inv>=75?'שקט גבוה ✓':inv>=50?'עומס סביר':inv>=30?'עומס גבוה':'⚠ פרוק עכשיו';
+  // calm hero
+  const hero=document.getElementById('calmHero');
+  const cs=document.getElementById('chStress');
+  const cm=document.getElementById('chMsg');
+  const cl=document.getElementById('chLbl');
+  if(hero){hero.className='calm-hero '+(pct>=70?'high':pct>=40?'mid':'low');}
+  if(cs) cs.textContent=pct+'%';
+  if(cl) cl.textContent='עומס מנטלי עכשיו';
+  if(cm){
+    if(pct>=70) cm.textContent='⚠ עומס גבוה — השתמש בכלי האדומים כעת';
+    else if(pct>=40) cm.textContent='עומס סביר — מומלץ כלי מניעה';
+    else cm.textContent='✓ שקט גבוה — תחזוקה בלבד';
+  }
+  // mind score from peace
+  const mindBonus=inv>=75?15:inv>=50?8:0;
+  // (added to score via recalcScores)
+}
+
+function renderTop3(){
+  const t3=document.getElementById('top3List');if(!t3) return;
+  const open=state.tasks.filter(x=>!x.done&&x.quadrant!=='brain'&&x.quadrant!=='delegate');
+  const sorted=[...open.filter(x=>x.quadrant==='q1'),...open.filter(x=>x.quadrant==='q2'),...open.filter(x=>x.quadrant==='q3')].slice(0,3);
+  if(!sorted.length){t3.innerHTML='<div class="empty">הוסף משימות ← לכידה מהירה</div>';return;}
+  t3.innerHTML='';
+  const colors={q1:'var(--red)',q2:'var(--amber)',q3:'var(--teal)'};
+  sorted.forEach((t,i)=>{
+    const div=document.createElement('div');
+    div.className='t3item'+(t.done?' t3done':'');
+    div.onclick=()=>{t.done=!t.done;if(t.done&&t.quadrant==='q1')logAction('q1_done');renderAll();scheduleSave();};
+    div.innerHTML=`<div class="t3n">${i+1}</div><div style="flex:1"><div class="t3txt">${t.text}</div><div class="t3area" style="color:${colors[t.quadrant]||'var(--slate)'}">${{q1:'דחוף + חשוב',q2:'חשוב',q3:'האצל'}[t.quadrant]||''}</div></div><div class="t3chk"><svg class="chkv" width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4l3 3 5-6" stroke="white" stroke-width="1.5" stroke-linecap="round"/></svg></div>`;
+    t3.appendChild(div);
+  });
+}
+
+function renderAlerts(){
+  ['alertBox','alertBox2'].forEach(id=>{
+    const box=document.getElementById(id);if(!box) return;box.innerHTML='';
+    const lines=[];
+    const ov=state.tasks.filter(t=>!t.done&&dOld(t.created)>=3);
+    if(ov.length) lines.push(`<b>${ov.length} משימות</b> ממתינות מעל 3 ימים`);
+    const ge=state.goals.filter(g=>!g.done&&dLeft(g.deadline)!==null&&dLeft(g.deadline)<=0);
+    if(ge.length) lines.push(`🚨 יעד "<b>${ge[0].text}</b>" פג`);
+    const gs=state.goals.filter(g=>!g.done&&dLeft(g.deadline)!==null&&dLeft(g.deadline)<=3&&dLeft(g.deadline)>0);
+    if(gs.length) lines.push(`⏰ יעד "<b>${gs[0].text}</b>" — ${dLeft(gs[0].deadline)} ימים`);
+    if(state.whoop.recovery<33) lines.push('⚠ Recovery נמוך — יום קל היום');
+    if(lines.length){
+      const d=document.createElement('div');d.className='alert';
+      d.innerHTML='<div class="apulse"></div><div>'+lines.join('<br>')+'</div>';
+      box.appendChild(d);
+    }
+    // evening bar
+    const eb=document.getElementById('eveningBar');
+    const es=document.getElementById('eveningStatus');
+    const msg=lines.length?`⚠ יש ${lines.length} דבר שמחכה — טפל ואז שב בשקט`:'✓ אין התראות — שב עם הבת זוג ב-21:00 בשקט מלא 💜';
+    const style=lines.length?'background:var(--rL);border:1.5px solid var(--rB);color:var(--red);':'background:var(--tL);border:1.5px solid var(--tB);color:var(--teal);';
+    if(eb){eb.style.cssText=`${style}border-radius:8px;padding:10px 12px;font-size:12px;line-height:1.6;`;eb.textContent=msg;}
+    if(es){es.style.cssText=`${style}border-radius:7px;padding:9px 11px;font-size:12px;line-height:1.6;`;es.textContent=msg;}
+  });
+}
+
+function updateWhoopUI(){
+  const r=state.whoop.recovery,s=state.whoop.sleep;
+  const cls=v=>v>=66?'g':v>=33?'o':'b';
+  const el=(id,v,c)=>{const e=document.getElementById(id);if(e){e.textContent=v;e.className='wv '+c;}};
+  el('wR',r+'%',cls(r));
+  el('wH',state.whoop.hrv+'ms',cls(state.whoop.hrv>50?66:state.whoop.hrv>30?40:10));
+  el('wS',s+'h',cls(s>=7?66:s>=6?40:10));
+  el('wSt',state.whoop.strain,cls(state.whoop.strain<14?66:state.whoop.strain<18?40:10));
+  const msg=document.getElementById('whoopMsg');
+  if(!msg) return;
+  if(r>=66) msg.textContent=`Recovery ${r}% — יום עמוס מותאם`;
+  else if(r>=33) msg.textContent=`Recovery בינוני ${r}% — עבד חכם`;
+  else msg.textContent=`⚠ Recovery נמוך ${r}% — יום קל`;
+}
+
+// ─── GOALS ───
+function renderGoals(){
+  ['monthly','quarterly'].forEach(type=>{
+    const tb=document.getElementById(type+'-tb');if(!tb) return;
+    tb.innerHTML='';
+    const list=state.goals.filter(g=>g.type===type);
+    if(!list.length){tb.innerHTML='<tr><td colspan="5" style="text-align:center;color:#ccc;padding:11px;font-size:11px;font-family:var(--mono)">אין יעדים</td></tr>';return;}
+    const AREA_L={biz:'עסקים',health:'כושר',finance:'כלכלי',values:'זוגיות',learn:'למידה',wellbeing:'וול-ביינג'};
+    list.forEach(g=>{
+      const dl=dLeft(g.deadline);
+      const guts=['😬','😐','💪'].map((e,i)=>`<button class="gut g${i+1}${g.gut===i+1?' sel':''}" onclick="setGut('${g.id}',${i+1})">${e}</button>`).join('');
+      const dtag=dl===null?'—':`<span style="font-size:10px;font-family:var(--mono);color:${dl<=0?'var(--red)':dl<=7?'var(--amber)':'var(--teal)'}">${dl<=0?'⚠ פג':dl+'ד'}</span>`;
+      const tr=document.createElement('tr');
+      tr.innerHTML=`<td style="font-size:12px;cursor:pointer${g.done?';text-decoration:line-through;color:#bbb':''}" onclick="toggleGoal('${g.id}')">${g.text}</td><td style="font-size:10px;font-family:var(--mono);color:var(--slate)">${AREA_L[g.area]||'—'}</td><td>${dtag}</td><td><div class="guts">${guts}</div></td><td><button style="background:none;border:none;cursor:pointer;color:#ccc;font-size:12px" onclick="delGoal('${g.id}')">×</button></td>`;
+      tb.appendChild(tr);
+    });
+  });
+}
+
+window.addGoal=function(){
+  const text=document.getElementById('gi').value.trim();
+  if(!text) return;
+  state.goals.push({id:getId(),text,deadline:document.getElementById('gd').value,type:document.getElementById('gt').value,area:document.getElementById('ga').value,gut:0,done:false,created:Date.now()});
+  document.getElementById('gi').value='';document.getElementById('gd').value='';
+  renderGoals();scheduleSave();
+};
+window.setGut=function(id,v){const g=state.goals.find(x=>x.id===id);if(g)g.gut=v;renderGoals();scheduleSave();};
+window.toggleGoal=function(id){const g=state.goals.find(x=>x.id===id);if(g)g.done=!g.done;renderGoals();scheduleSave();};
+window.delGoal=function(id){state.goals=state.goals.filter(x=>x.id!==id);renderGoals();scheduleSave();};
+
+// ─── CALM TOOLS ───
+function renderCalmGrid(){
+  const grid=document.getElementById('calmGrid');if(!grid) return;
+  const pct=calcPeace();
+  grid.innerHTML='';
+  CALM_TOOLS.forEach(tool=>{
+    const used=state.calmUsed[tool.id];
+    const relevant=(pct>=70&&tool.stress==='h')||(pct>=40&&tool.stress!=='h')||(pct<40);
+    const scoreA=tool.scoreId?SCORE_ACTIONS.find(a=>a.id===tool.scoreId):null;
+    const div=document.createElement('div');
+    div.className='ct'+(used?' done-tool':'');
+    div.innerHTML=`
+      <div class="ct-stress ct-stress-${tool.stress}" style="font-size:9px;font-family:var(--mono);padding:2px 6px;border-radius:3px;position:absolute;left:9px;top:9px;border:1px solid;${tool.stress==='h'?'background:var(--rL);color:var(--red);border-color:var(--rB)':tool.stress==='m'?'background:var(--aL);color:var(--amber);border-color:var(--aB)':'background:var(--tL);color:var(--teal);border-color:var(--tB)'}">${tool.stress==='h'?'מתח גבוה':tool.stress==='m'?'מתח בינוני':'כל זמן'}</div>
+      <div class="ct-icon">${tool.icon}</div>
+      <div class="ct-name">${tool.name}</div>
+      <div class="ct-desc">${tool.desc}</div>
+      <div class="ct-bottom">
+        <div class="ct-time">⏱ ${tool.mins} דקות${relevant&&!used?' · <b style="color:var(--teal)">מומלץ</b>':''}</div>
+        ${scoreA?`<div class="ct-pts">+${scoreA.pts} נק'</div>`:''}
+      </div>
+      ${used?`<div class="ct-done-badge">✓ ${used}</div>`:''}
+    `;
+    div.onclick=()=>openCalmTimer(tool);
+    grid.appendChild(div);
+  });
+}
+
+let timerInterval=null,timerSecs=0,_activeTool=null;
+
+function openCalmTimer(tool){
+  _activeTool=tool;timerSecs=tool.mins*60;
+  const box=document.getElementById('timerBox');
+  if(box) box.classList.add('open');
+  document.getElementById('timerName').textContent=tool.name;
+  document.getElementById('timerDisplay').textContent=fmtTime(timerSecs);
+  if(timerInterval) clearInterval(timerInterval);
+}
+function fmtTime(s){return Math.floor(s/60)+':'+(s%60<10?'0':'')+s%60;}
+
+window.startTimer=function(){
+  if(timerInterval) clearInterval(timerInterval);
+  timerInterval=setInterval(()=>{
+    timerSecs--;
+    const td=document.getElementById('timerDisplay');
+    if(td) td.textContent=fmtTime(timerSecs);
+    if(timerSecs<=0){
+      clearInterval(timerInterval);timerInterval=null;
+      if(_activeTool){
+        const now=new Date();
+        state.calmUsed[_activeTool.id]=now.getHours()+':'+String(now.getMinutes()).padStart(2,'0');
+        if(_activeTool.scoreId) logAction(_activeTool.scoreId);
+        scheduleSave();
+        renderCalmGrid();
+        const td2=document.getElementById('timerDisplay');if(td2) td2.textContent='✓ סיים!';
+        setTimeout(stopTimer,2000);
+      }
+    }
+  },1000);
+};
+window.stopTimer=function(){
+  if(timerInterval){clearInterval(timerInterval);timerInterval=null;}
+  const box=document.getElementById('timerBox');if(box) box.classList.remove('open');
+};
+
+// ─── WHOOP ───
+window.saveWhoop=function(){
+  const g=id=>{const v=+document.getElementById(id).value;return v>0?v:null;};
+  if(g('wh-r')!==null) state.whoop.recovery=g('wh-r');
+  if(g('wh-h')!==null) state.whoop.hrv=g('wh-h');
+  if(g('wh-s')!==null) state.whoop.sleep=g('wh-s');
+  if(g('wh-st')!==null) state.whoop.strain=g('wh-st');
+  closeModal('whoopModal');
+  updateWhoopUI();recalcScores();renderAlerts();scheduleSave();
+};
+
+// ─── EVENING ───
+window.tEv=function(i){
+  state.evDone[i]=!state.evDone[i];
+  const el=document.getElementById('ev'+i);if(el) el.className='ev-item'+(state.evDone[i]?' done':'');
+  scheduleSave();
+};
+
+// ─── AFFIRMATION ───
+function renderAffStrip(){
+  const strip=document.getElementById('affStrip');if(!strip) return;
+  strip.innerHTML='';
+  ['sun','mon','tue','wed','thu','fri','sat'].forEach(d=>{
+    const btn=document.createElement('div');
+    btn.className='aday'+(d===state.affDay?' on':'');
+    btn.textContent={sun:'א',mon:'ב',tue:'ג',wed:'ד',thu:'ה',fri:'ו',sat:'ש'}[d];
+    btn.onclick=()=>{state.affDay=d;renderAffStrip();renderAffFull();};
+    strip.appendChild(btn);
+  });
+}
+function renderAffFull(){
+  const el=document.getElementById('affFull');if(!el) return;
+  const a=AFFS[state.affDay]||AFFS.fri;
+  const dn={sun:'ראשון',mon:'שני',tue:'שלישי',wed:'רביעי',thu:'חמישי',fri:'שישי',sat:'שבת'};
+  el.innerHTML=`<div style="font-size:9px;font-family:var(--mono);color:var(--slate);text-transform:uppercase;letter-spacing:.07em;margin-bottom:5px">יום ${dn[state.affDay]}</div><div style="font-family:var(--disp);font-size:14px;font-weight:700;line-height:1.4;margin-bottom:4px">${a.t}</div><div style="font-size:12px;color:var(--slate);line-height:1.6">${a.s}</div>`;
+}
+
+// ─── DATE ───
+function setDate(){
+  const d=new Date();
+  const days=['ראשון','שני','שלישי','רביעי','חמישי','שישי','שבת'];
+  const months=['ינואר','פברואר','מרץ','אפריל','מאי','יוני','יולי','אוגוסט','ספטמבר','אוקטובר','נובמבר','דצמבר'];
+  const el=document.getElementById('dateStr');
+  if(el) el.textContent=`יום ${days[d.getDay()]} · ${d.getDate()} ${months[d.getMonth()]}`;
+  // set aff day
+  const dayKeys=['sun','mon','tue','wed','thu','fri','sat'];
+  state.affDay=dayKeys[d.getDay()];
+}
+
+// ─── NAV ───
+window.sw=function(name,btnEl){
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.querySelectorAll('.tab,.bn-item').forEach(t=>t.classList.remove('active'));
+  const v=document.getElementById('view-'+name);if(v) v.classList.add('active');
+  document.querySelectorAll(`[data-tab="${name}"]`).forEach(el=>el.classList.add('active'));
+  if(name==='score'){renderDomainGrid();renderScoreActions();}
+  if(name==='calm') renderCalmGrid();
+  if(name==='identity'){renderAffStrip();renderAffFull();}
+};
+
+document.querySelectorAll('.tab').forEach(tab=>{
+  tab.addEventListener('click',()=>sw(tab.dataset.tab));
+});
+
+window.openModal=function(id){document.getElementById(id).classList.add('open');};
+window.closeModal=function(id){document.getElementById(id).classList.remove('open');};
+
+// ─── RENDER ALL ───
+function renderAll(){
+  renderList('tl-q1',state.tasks.filter(t=>t.quadrant==='q1'));
+  renderList('tl-q2',state.tasks.filter(t=>t.quadrant==='q2'));
+  renderList('tl-q3',state.tasks.filter(t=>t.quadrant==='q3'));
+  renderList('tl-q4',state.tasks.filter(t=>t.quadrant==='q4'));
+  renderList('tl-brain',state.tasks.filter(t=>t.quadrant==='brain'));
+  renderList('tl-del',state.tasks.filter(t=>t.quadrant==='delegate'));
+  renderTop3();updatePeace();renderAlerts();updateWhoopUI();recalcScores();renderGoals();
+}
+
+// ─── INIT ───
+setDate();
+loadFromFirebase();
+
+// Seed data if empty (first load)
+setTimeout(()=>{
+  if(!state.tasks.length){
+    addTask('גיוס עובדים — להשלים','q1','2026-05-05','',false);
+    addTask('בדיקת שתן','q3','2026-05-06','',false);
+    addTask('לסגור מלון לאיביזה — 30 דק','q2','2026-05-08','',false);
+    addTask('התקנת רשת ומיטה','q3','','',false);
+    addTask('להתאמן 5 פעמים','q2','','',false);
+    addTask('400 ש"ח לבת זוג','brain','','',false);
+    addTask('מקרר','q4','','',false);
+  }
+  if(!state.goals.length){
+    state.goals.push({id:getId(),text:'הגדלת הכנסות ב-20%',deadline:'2026-05-31',type:'monthly',area:'biz',gut:0,done:false,created:Date.now()});
+    state.goals.push({id:getId(),text:'גיוס 2 עובדים',deadline:'2026-05-31',type:'monthly',area:'biz',gut:0,done:false,created:Date.now()});
+    state.goals.push({id:getId(),text:'World-class digital marketing',deadline:'2026-07-31',type:'quarterly',area:'biz',gut:0,done:false,created:Date.now()});
+    state.goals.push({id:getId(),text:'5 אימונים בשבוע — 8 שבועות',deadline:'2026-07-31',type:'quarterly',area:'health',gut:0,done:false,created:Date.now()});
+    renderGoals();scheduleSave();
+  }
+},2000);
+
+// PWA
+let deferredPrompt=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;});
+window.installPWA=function(){
+  if(deferredPrompt){deferredPrompt.prompt();deferredPrompt=null;}
+};
+
+</script>
+</body>
+</html>
